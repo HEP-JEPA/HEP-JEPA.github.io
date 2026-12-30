@@ -14,7 +14,7 @@
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]});"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
-  <link rel="stylesheet" href="styles.css?v=8.18" />
+  <link rel="stylesheet" href="styles.css?v=8.19" />
 </head>
 <body>
 <div class="scroll-rail" id="scroll-rail"></div>
@@ -34,26 +34,26 @@
   </div>
 </header>
 
-<aside class="toc-rail" aria-label="Table of contents">
-  <div class="toc-title">Contents</div>
+<aside class="toc-rail" id="toc-rail" aria-label="Table of contents">
+  <div class="toc-title"><span>Contents</span><span class="toc-cue" aria-hidden="true">▾</span></div>
   <ul class="toc-list">
-    <li><a href="#top" class="active">Overview</a></li>
-    <li><a href="#stage-arch" class="toc-sub">Architecture</a></li>
-    <li><a href="#building">01 · Method &amp; Design</a></li>
-    <li><a href="#stage-ca" class="toc-sub">C/A Subtree Masking</a></li>
-    <li><a href="#stage-ladder" class="toc-sub">Design Ladder</a></li>
-    <li><a href="#benchmarks">02 · Benchmarks</a></li>
-    <li><a href="#stage-fewlabel" class="toc-sub">Few-Label Scaling</a></li>
-    <li><a href="#stage-jcbar" class="toc-sub">JetClass 20M</a></li>
-    <li><a href="#stage-transfer" class="toc-sub">Detector Transfer</a></li>
-    <li><a href="#anomaly">03 · Anomaly &amp; B-Field</a></li>
-    <li><a href="#stage-lhco" class="toc-sub">LHC Olympics</a></li>
-    <li><a href="#stage-sym" class="toc-sub">Detector Symmetries</a></li>
-    <li><a href="#physics">04 · Physics Probes</a></li>
-    <li><a href="#stage-phys" class="toc-sub">Prongs &amp; Forgetting</a></li>
-    <li><a href="#stage-depth" class="toc-sub">Depth Organisation</a></li>
-    <li><a href="#stage-meridian" class="toc-sub">MERIDIAN Maps</a></li>
-    <li><a href="#code">05 · Code &amp; Citation</a></li>
+    <li data-sec="top" data-kind="section" class="is-active is-parent-active"><a href="#top" class="active">Overview</a></li>
+    <li data-sec="top"><a href="#stage-arch" class="toc-sub">Architecture</a></li>
+    <li data-sec="building" data-kind="section"><a href="#building">01 · Method &amp; Design</a></li>
+    <li data-sec="building"><a href="#stage-ca" class="toc-sub">C/A Subtree Masking</a></li>
+    <li data-sec="building"><a href="#stage-ladder" class="toc-sub">Design Ladder</a></li>
+    <li data-sec="benchmarks" data-kind="section"><a href="#benchmarks">02 · Benchmarks</a></li>
+    <li data-sec="benchmarks"><a href="#stage-fewlabel" class="toc-sub">Few-Label Scaling</a></li>
+    <li data-sec="benchmarks"><a href="#stage-jcbar" class="toc-sub">JetClass 20M</a></li>
+    <li data-sec="benchmarks"><a href="#stage-transfer" class="toc-sub">Detector Transfer</a></li>
+    <li data-sec="anomaly" data-kind="section"><a href="#anomaly">03 · Anomaly &amp; B-Field</a></li>
+    <li data-sec="anomaly"><a href="#stage-lhco" class="toc-sub">LHC Olympics</a></li>
+    <li data-sec="anomaly"><a href="#stage-sym" class="toc-sub">Detector Symmetries</a></li>
+    <li data-sec="physics" data-kind="section"><a href="#physics">04 · Physics Probes</a></li>
+    <li data-sec="physics"><a href="#stage-phys" class="toc-sub">Prongs &amp; Forgetting</a></li>
+    <li data-sec="physics"><a href="#stage-depth" class="toc-sub">Depth Organisation</a></li>
+    <li data-sec="physics"><a href="#stage-meridian" class="toc-sub">MERIDIAN Maps</a></li>
+    <li data-sec="code" data-kind="section"><a href="#code">05 · Code &amp; Citation</a></li>
   </ul>
 </aside>
 
@@ -61,7 +61,6 @@
 
   <!-- ==================== HERO ==================== -->
   <section class="hero">
-    <div class="hero-kicker">Research Paper · Collider Physics</div>
     <h1 class="paper-title">HEP-JEPA2: Dissecting <em>Self-supervised Latent Prediction</em> for Collider Physics</h1>
 
     <div class="authors">
@@ -585,6 +584,6 @@ with torch.no_grad():
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="app.js?v=8.16"></script>
+<script src="app.js?v=8.19"></script>
 </body>
 </html>

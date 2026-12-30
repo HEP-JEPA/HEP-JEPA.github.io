@@ -44,8 +44,10 @@
   const topbarHoverZone = document.getElementById('topbar-hover-zone');
   const navLinks = [...document.querySelectorAll('nav.nav-links a')];
   const sections = navLinks.map((a) => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+  const tocRail = document.getElementById('toc-rail');
   const tocLinks = [...document.querySelectorAll('.toc-list a')];
-  const tocTargets = tocLinks.map((a) => ({ link: a, el: document.querySelector(a.getAttribute('href')) })).filter((t) => t.el);
+  const tocItems = [...document.querySelectorAll('.toc-list li')];
+  const tocTargets = tocLinks.map((a) => ({ link: a, li: a.closest('li'), el: document.querySelector(a.getAttribute('href')) })).filter((t) => t.el);
 
   const desktopTocMQ = window.matchMedia('(min-width: 1180px)');
   let lastScrollY = window.scrollY;
@@ -103,12 +105,21 @@
     sections.forEach((sec) => { if (sec.offsetTop <= pos) activeSec = sec.id; });
     navLinks.forEach((a) => a.classList.toggle('active', a.getAttribute('href') === `#${activeSec}`));
 
-    let activeToc = tocTargets[0] ? tocTargets[0].link : null;
+    let activeTarget = tocTargets[0] || null;
     tocTargets.forEach((t) => {
       const top = t.el.getBoundingClientRect().top + window.scrollY;
-      if (top <= pos) activeToc = t.link;
+      if (top <= pos) activeTarget = t;
     });
+    const activeToc = activeTarget ? activeTarget.link : null;
+    const activeTocSec = activeTarget && activeTarget.li ? activeTarget.li.dataset.sec : '';
     tocLinks.forEach((a) => a.classList.toggle('active', a === activeToc));
+    tocItems.forEach((li) => {
+      const isAct = activeTarget && li === activeTarget.li;
+      const isParent = li.dataset.kind === 'section' && li.dataset.sec === activeTocSec;
+      li.classList.toggle('is-active', Boolean(isAct));
+      li.classList.toggle('is-parent-active', Boolean(isParent));
+    });
+    if (tocRail) tocRail.classList.toggle('toc-compact', window.scrollY >= 160);
   }
   window.addEventListener('scroll', syncScrollSpy, { passive: true });
   syncScrollSpy();

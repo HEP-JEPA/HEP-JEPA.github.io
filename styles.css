@@ -22,6 +22,7 @@
   --code-bg: #17181d;
   --code-ink: #e5e8f0;
   --nav-bg: rgba(250, 249, 246, 0.88);
+  --toc-bg: rgba(250, 249, 246, 0.82);
 }
 
 [data-theme="dark"] {
@@ -46,6 +47,7 @@
   --code-bg: #0b0d12;
   --code-ink: #dce2ee;
   --nav-bg: rgba(16, 18, 23, 0.88);
+  --toc-bg: rgba(16, 18, 23, 0.82);
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -350,39 +352,78 @@ p.prose {
 }
 p.prose strong { color: var(--ink); font-weight: 600; }
 
-/* Minimal Sticky Left Table of Contents (keeps main column dead-center) */
+/* Minimal Sticky Left Table of Contents (keeps main column dead-center; auto-collapses on scroll + frosted backdrop) */
 aside.toc-rail {
   position: fixed;
   top: 94px;
-  left: max(1.4rem, calc(50% - 370px - 224px));
-  width: 190px;
+  left: max(1.1rem, calc(50% - 370px - 232px));
+  width: 204px;
+  max-height: calc(100vh - 80px);
+  overflow-y: auto;
+  scrollbar-width: none;
   z-index: 60;
   display: none;
+  padding: 0.65rem 0.65rem 0.65rem 0.55rem;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  background: transparent;
 }
+aside.toc-rail::-webkit-scrollbar { display: none; }
 
 @media (min-width: 1180px) {
   aside.toc-rail {
     display: block;
-    opacity: 0.55;
-    transition: opacity 0.26s ease, top 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    opacity: 0.68;
+    transition: opacity 0.24s ease, top 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+                background-color 0.24s ease, border-color 0.24s ease, box-shadow 0.24s ease;
+  }
+  aside.toc-rail.toc-compact {
+    opacity: 0.72;
+    background: var(--toc-bg);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-color: var(--rule);
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.04);
   }
   aside.toc-rail:hover,
   aside.toc-rail:focus-within {
     opacity: 1;
+    background: var(--toc-bg);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-color: var(--rule);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.09);
+  }
+  [data-theme="dark"] aside.toc-rail:hover,
+  [data-theme="dark"] aside.toc-rail:focus-within {
+    box-shadow: 0 10px 32px rgba(0, 0, 0, 0.38);
   }
   body.topbar-is-collapsed aside.toc-rail {
-    top: 48px;
+    top: 44px;
   }
 }
 
 .toc-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 0.7rem;
   font-weight: 600;
   letter-spacing: 0.09em;
   text-transform: uppercase;
   color: var(--ink-muted);
-  margin: 0 0 0.65rem 0.72rem;
+  margin: 0 0.2rem 0.55rem 0.72rem;
+}
+
+.toc-cue {
+  font-size: 0.72rem;
+  opacity: 0;
+  transition: opacity 0.2s ease, transform 0.24s ease;
+}
+
+aside.toc-rail.toc-compact:not(:hover):not(:focus-within) .toc-cue {
+  opacity: 0.75;
 }
 
 .toc-list {
@@ -394,6 +435,20 @@ aside.toc-rail {
 
 .toc-list li {
   margin: 0;
+  max-height: 36px;
+  opacity: 1;
+  overflow: hidden;
+  transition: max-height 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+}
+
+aside.toc-rail.toc-compact:not(:hover):not(:focus-within) .toc-list li:not(.is-active):not(.is-parent-active) {
+  max-height: 0;
+  opacity: 0;
+}
+
+aside.toc-rail.toc-compact:not(:hover):not(:focus-within) .toc-list li.is-parent-active > a:not(.active) {
+  color: var(--ink-2);
+  font-weight: 500;
 }
 
 .toc-list a {
