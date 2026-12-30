@@ -4,11 +4,15 @@
   const saved = localStorage.getItem('hepjepa2_v8_theme');
   if (saved) root.setAttribute('data-theme', saved);
 
-  const themeBtn = document.getElementById('theme-btn');
+  const themeBtns = [...document.querySelectorAll('[data-theme-toggle]')];
   const metaTheme = document.getElementById('meta-theme-color');
   function syncThemeBtn() {
     const isDark = root.getAttribute('data-theme') === 'dark';
-    if (themeBtn) themeBtn.textContent = isDark ? '☀ Light' : '☾ Dark';
+    const label = isDark ? 'Switch to light theme' : 'Switch to dark theme';
+    themeBtns.forEach((btn) => {
+      btn.setAttribute('aria-label', label);
+      btn.setAttribute('title', label);
+    });
     if (metaTheme) metaTheme.setAttribute('content', isDark ? '#101217' : '#faf9f6');
   }
   syncThemeBtn();
@@ -38,10 +42,8 @@
     };
   }
 
-  /* ==================== Scroll Progress, Collapsible Desktop Header, Nav & Left TOC Scroll-Spy ==================== */
+  /* ==================== Scroll Progress, Nav & Left TOC Scroll-Spy ==================== */
   const rail = document.getElementById('scroll-rail');
-  const topbar = document.getElementById('topbar');
-  const topbarHoverZone = document.getElementById('topbar-hover-zone');
   const navLinks = [...document.querySelectorAll('nav.nav-links a')];
   const sections = navLinks.map((a) => document.querySelector(a.getAttribute('href'))).filter(Boolean);
   const tocRail = document.getElementById('toc-rail');
@@ -49,57 +51,9 @@
   const tocItems = [...document.querySelectorAll('.toc-list li')];
   const tocTargets = tocLinks.map((a) => ({ link: a, li: a.closest('li'), el: document.querySelector(a.getAttribute('href')) })).filter((t) => t.el);
 
-  const desktopTocMQ = window.matchMedia('(min-width: 1180px)');
-  let lastScrollY = window.scrollY;
-  let topbarPinnedByHover = false;
-
-  function setTopbarCollapsed(collapsed) {
-    if (!topbar) return;
-    const active = collapsed && desktopTocMQ.matches && !topbarPinnedByHover;
-    topbar.classList.toggle('topbar-collapsed', active);
-    document.body.classList.toggle('topbar-is-collapsed', active);
-  }
-
-  function syncTopbarOnScroll() {
-    const y = window.scrollY;
-    const delta = y - lastScrollY;
-    lastScrollY = y;
-    if (!desktopTocMQ.matches) {
-      setTopbarCollapsed(false);
-      return;
-    }
-    if (y < 80) {
-      setTopbarCollapsed(false);
-    } else if (delta > 5 && y > 110) {
-      setTopbarCollapsed(true);
-    } else if (delta < -8) {
-      setTopbarCollapsed(false);
-    }
-  }
-
-  if (topbar) {
-    topbar.addEventListener('mouseenter', () => { topbarPinnedByHover = true; setTopbarCollapsed(false); });
-    topbar.addEventListener('mouseleave', () => { topbarPinnedByHover = false; });
-    topbar.addEventListener('focusin', () => { topbarPinnedByHover = true; setTopbarCollapsed(false); });
-    topbar.addEventListener('focusout', (e) => {
-      if (!topbar.contains(e.relatedTarget)) topbarPinnedByHover = false;
-    });
-  }
-  if (topbarHoverZone) {
-    topbarHoverZone.addEventListener('mouseenter', () => {
-      if (desktopTocMQ.matches) setTopbarCollapsed(false);
-    });
-  }
-  if (desktopTocMQ.addEventListener) {
-    desktopTocMQ.addEventListener('change', () => {
-      if (!desktopTocMQ.matches) setTopbarCollapsed(false);
-    });
-  }
-
   function syncScrollSpy() {
     const h = document.documentElement;
     if (rail) rail.style.width = `${Math.min(100, (h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight)) * 100)}%`;
-    syncTopbarOnScroll();
     const pos = window.scrollY + 150;
     let activeSec = '';
     sections.forEach((sec) => { if (sec.offsetTop <= pos) activeSec = sec.id; });
@@ -1671,8 +1625,8 @@
   };
   const mountedStages = new Set();
 
-  if (themeBtn) {
-    themeBtn.addEventListener('click', () => {
+  themeBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
       const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
       root.setAttribute('data-theme', next);
       localStorage.setItem('hepjepa2_v8_theme', next);
@@ -1683,7 +1637,7 @@
         else if (builders[stageId]) builders[stageId](false);
       });
     });
-  }
+  });
 
   if ('IntersectionObserver' in window) {
     // Prose, headers, tables, and figure frames fade in gently once cleanly inside the viewport
