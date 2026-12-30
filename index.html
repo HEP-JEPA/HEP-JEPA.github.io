@@ -1,490 +1,590 @@
 <!DOCTYPE html>
-<html>
+<html lang="en" data-theme="light">
 <head>
-  <meta charset="utf-8">
-  <meta name="description"
-        content="HEP-JEPA: A foundation model for collider physics using joint embedding
-  predictive architecture">
-  <meta name="keywords" content="JEPA, HEP-JEPA, P-JEPA, Particle-JEPA">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>HEP-JEPA: A foundation model for collider physics using joint embedding
-  predictive architecture</title>
-
-  <!-- Google tag (gtag.js) -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-QLF4JPQMF9"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-
-    gtag('config', 'G-QLF4JPQMF9');
-  </script></script></script>
-
-  <link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans|Castoro"
-        rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Merriweather&family=Inter&display=swap" rel="stylesheet">
-
-  <link rel="stylesheet" href="./static/css/bulma.min.css">
-  <link rel="stylesheet" href="./static/css/bulma-carousel.min.css">
-  <link rel="stylesheet" href="./static/css/bulma-slider.min.css">
-  <link rel="stylesheet" href="./static/css/fontawesome.all.min.css">
-  <link rel="stylesheet"
-        href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
-  <link rel="stylesheet" href="./static/css/index.css">
-  <link rel="icon" href="./static/images/favicon.svg">
-
-  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
-  <script defer src="./static/js/fontawesome.all.min.js"></script>
-  <script src="./static/js/bulma-carousel.min.js"></script>
-  <script src="./static/js/bulma-slider.min.js"></script>
-  <script src="./static/js/index.js"></script>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#faf9f6" id="meta-theme-color" />
+  <title>HEP-JEPA2: Dissecting Self-supervised Latent Prediction for Collider Physics</title>
+  <meta name="description" content="Dissecting self-supervised latent prediction for collider physics: C/A subtree masking, multi-depth supervision, benchmarks across five datasets, and physics probes." />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]});"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="styles.css?v=8.18" />
 </head>
 <body>
+<div class="scroll-rail" id="scroll-rail"></div>
+<div class="topbar-hover-zone" id="topbar-hover-zone" aria-hidden="true"></div>
 
-<nav class="navbar" role="navigation" aria-label="main navigation">
-  <div class="navbar-brand">
-    <a role="button" class="navbar-burger" aria-label="menu" aria-expanded="false">
-      <span aria-hidden="true"></span>
-      <span aria-hidden="true"></span>
-      <span aria-hidden="true"></span>
-    </a>
+<header class="topbar" id="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#top">HEP-JEPA2</a>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="#building">Design</a>
+      <a href="#benchmarks">Benchmarks</a>
+      <a href="#anomaly">Anomaly</a>
+      <a href="#physics">Physics</a>
+      <a href="#code">Code</a>
+    </nav>
+    <button id="theme-btn" class="theme-btn" type="button" aria-label="Toggle colour theme">☾ Dark</button>
   </div>
-<!--  <div class="navbar-menu">
-    <div class="navbar-start" style="flex-grow: 1; justify-content: center;">
-      <a class="navbar-item" href="https://keunhong.com">
-      <span class="icon">
-          <i class="fas fa-home"></i>
-      </span>
-      </a>
+</header>
 
-      <div class="navbar-item has-dropdown is-hoverable">
-        <a class="navbar-link">
-          More Research
-        </a>
-        <div class="navbar-dropdown">
-          <a class="navbar-item" href="https://hypernerf.github.io">
-            HyperNeRF
-          </a>
-          <a class="navbar-item" href="https://nerfies.github.io">
-            Nerfies
-          </a>
-          <a class="navbar-item" href="https://latentfusion.github.io">
-            LatentFusion
-          </a>
-          <a class="navbar-item" href="https://photoshape.github.io">
-            PhotoShape
-          </a>
-        </div>
+<aside class="toc-rail" aria-label="Table of contents">
+  <div class="toc-title">Contents</div>
+  <ul class="toc-list">
+    <li><a href="#top" class="active">Overview</a></li>
+    <li><a href="#stage-arch" class="toc-sub">Architecture</a></li>
+    <li><a href="#building">01 · Method &amp; Design</a></li>
+    <li><a href="#stage-ca" class="toc-sub">C/A Subtree Masking</a></li>
+    <li><a href="#stage-ladder" class="toc-sub">Design Ladder</a></li>
+    <li><a href="#benchmarks">02 · Benchmarks</a></li>
+    <li><a href="#stage-fewlabel" class="toc-sub">Few-Label Scaling</a></li>
+    <li><a href="#stage-jcbar" class="toc-sub">JetClass 20M</a></li>
+    <li><a href="#stage-transfer" class="toc-sub">Detector Transfer</a></li>
+    <li><a href="#anomaly">03 · Anomaly &amp; B-Field</a></li>
+    <li><a href="#stage-lhco" class="toc-sub">LHC Olympics</a></li>
+    <li><a href="#stage-sym" class="toc-sub">Detector Symmetries</a></li>
+    <li><a href="#physics">04 · Physics Probes</a></li>
+    <li><a href="#stage-phys" class="toc-sub">Prongs &amp; Forgetting</a></li>
+    <li><a href="#stage-depth" class="toc-sub">Depth Organisation</a></li>
+    <li><a href="#stage-meridian" class="toc-sub">MERIDIAN Maps</a></li>
+    <li><a href="#code">05 · Code &amp; Citation</a></li>
+  </ul>
+</aside>
+
+<main class="article" id="top">
+
+  <!-- ==================== HERO ==================== -->
+  <section class="hero">
+    <div class="hero-kicker">Research Paper · Collider Physics</div>
+    <h1 class="paper-title">HEP-JEPA2: Dissecting <em>Self-supervised Latent Prediction</em> for Collider Physics</h1>
+
+    <div class="authors">
+      <a href="https://inspirehep.net/authors/1904817" target="_blank" rel="noopener">Cyrin Neeraj</a><sup>1,*</sup>,
+      <a href="https://jaibardhan.com/" target="_blank" rel="noopener">Jai Bardhan</a><sup>2,*</sup>,
+      <a href="https://in.linkedin.com/in/abhiram-tilak-575402348" target="_blank" rel="noopener">Abhiram Tilak</a><sup>3,*</sup>, and
+      <a href="https://sites.google.com/site/subhadipmitra/" target="_blank" rel="noopener">Subhadip Mitra</a><sup>3,4</sup>
+    </div>
+    <div class="affils">
+      <sup>1</sup> School of Physics, IISER Thiruvananthapuram &nbsp;·&nbsp;
+      <sup>2</sup> CIIRC, Czech Technical University in Prague<br />
+      <sup>3</sup> CCNSB &amp; <sup>4</sup> CQST, International Institute of Information Technology Hyderabad<br />
+      <sup>*</sup> Equal contribution
+    </div>
+
+    <div class="link-row">
+      <!-- TODO: Replace href="#" with live arXiv, PDF, GitHub, and Hugging Face URLs upon release -->
+      <a class="pub-link" href="#" data-coming-soon="true" data-label="arXiv Preprint">arXiv <span class="soon">Soon</span></a>
+      <a class="pub-link" href="#" data-coming-soon="true" data-label="Paper PDF">PDF <span class="soon">Soon</span></a>
+      <a class="pub-link" href="#" data-coming-soon="true" data-label="GitHub Code">GitHub <span class="soon">Soon</span></a>
+      <a class="pub-link" href="#" data-coming-soon="true" data-label="Hugging Face Models">Hugging Face <span class="soon">Soon</span></a>
+      <a class="pub-link" href="#bibtex">BibTeX</a>
+      <a class="pub-link" href="./v1/" target="_blank" rel="noopener">HEP-JEPA (2025) ↗</a>
+    </div>
+
+    <p class="hero-summary">
+      In a joint-embedding predictive architecture (JEPA), targets come from the model itself—so the masking task and target objective decide what physics survives. We dissect that mechanism on 100M unlabelled jets, benchmark <strong>HEP-JEPA2</strong> across five collider datasets, and probe how physical structure organises across depth.
+    </p>
+
+    <div class="kpi-row">
+      <div>
+        <div class="kpi-v blue">66.3 → 80.2%</div>
+        <div class="kpi-l">Frozen linear probe via 5 steps (82.6% with D)</div>
       </div>
-    </div> -->
-
-  </div>
-</nav>
-
-
-<section class="hero">
-  <div class="hero-body">
-    <div class="container is-max-desktop">
-      <div class="columns is-centered">
-        <div class="column has-text-centered">
-          <h1 class="title is-1 publication-title">HEP-JEPA: A foundation model for collider physics using joint embedding
-            predictive architecture</h1>
-          <div class="is-size-5 publication-authors">
-            <span class="author-block">
-              <a href="https://jaibardhan.com/">Jai Bardhan</a><sup>1</sup>,</span>
-            <span class="author-block">
-              <a href="https://in.linkedin.com/in/radhikeshagrawal">Radhikesh Agrawal*</a><sup>1</sup>,</span>
-            <span class="author-block">
-              <a href="https://in.linkedin.com/in/abhiram-tilak-575402348">Abhiram Tilak*</a><sup>1</sup>,
-            </span>
-            <span class="author-block">
-              <a href="https://inspirehep.net/authors/1904817">Cyrin Neeraj</a><sup>1</sup>,
-            </span>
-            <span class="author-block">
-              <a href="https://sites.google.com/site/subhadipmitra/">Subhadip Mitra</a><sup>1</sup>,
-            </span>
-          </div>
-
-          <div class="is-size-5 publication-authors">
-            <span class="author-block">International Institute of Information Technology, Hyderabad</span>
-          </div>
-          <div class="is-size-6 publication-authors">
-            <span class="author-block">*Equal Contributions</span>
-          </div>
-          <div class="is-size-6 publication-authors">
-            <span class="author-block">🎉 Accepted at ICLR 2025 Workshop on World Models</span>
-          </div>
-          <div class="is-size-6 publication-authors">
-            <span class="author-block">🎉 Accepted at ICLR 2025 Workshop on Agentic AI for Scientific Discovery</span>
-          </div>
-                    
-
-          <div class="column has-text-centered">
-            <div class="publication-links">
-              <!-- PDF Link. -->
-              <span class="link-block">
-                <a href="https://arxiv.org/pdf/2502.03933"
-                   class="external-link button is-normal is-rounded is-dark">
-                  <span class="icon">
-                      <i class="fas fa-file-pdf"></i>
-                  </span>
-                  <span>Paper</span>
-                </a>
-              </span>
-              <span class="link-block">
-                <a href="https://arxiv.org/abs/2502.03933"
-                   class="external-link button is-normal is-rounded is-dark">
-                  <span class="icon">
-                      <i class="ai ai-arxiv"></i>
-                  </span>
-                  <span>arXiv</span>
-                </a>
-              </span>
-              <!-- Code Link. -->
-              <span class="link-block">
-                <a href=""
-                   class="external-link button is-normal is-rounded is-greyed-out is-dark">
-                  <span class="icon">
-                      <i class="fab fa-github"></i>
-                  </span>
-                  <span>Code release soon!</span>
-                  </a>
-              </span>
-              <!-- Dataset Link. -->
-              <span class="link-block">
-                <a href="https://zenodo.org/records/6619768"
-                   class="external-link button is-normal is-rounded is-dark">
-                  <span class="icon">
-                      <i class="far fa-images"></i>
-                  </span>
-                  <span>Data</span>
-                  </a>
-            </div>
-
-          </div>
-        </div>
+      <div>
+        <div class="kpi-v warm">86.57%</div>
+        <div class="kpi-l">JetClass 100M (+masses), matching L-GATr</div>
+      </div>
+      <div>
+        <div class="kpi-v warm">&gt;10× fewer</div>
+        <div class="kpi-l">Labels: 1k frozen beats 10k scratch</div>
+      </div>
+      <div>
+        <div class="kpi-v warm">201.9 Rej<sub>50</sub></div>
+        <div class="kpi-l">Full-sim ATLAS top (9M) at 44.2% unc.</div>
       </div>
     </div>
-  </div>
-</section>
+  </section>
 
-<hr style="border: none; height: 2px; box-shadow: 0px 4px 6px -4px rgba(0, 0, 0, 0.5); margin: 20px 0;">
-
-
-<section class="section">
-  <div class="container is-max-desktop content box">
-    <!-- Abstract. -->
-    <div class="columns is-centered has-text-centered">
-      <div class="column is-four-fifths">
-        <h2 class="title is-3">Abstract</h2>
-        <div class="content has-text-justified">
-          <p>
-            We present a transformer architecture-based foundation model 
-            for tasks at high-energy particle colliders such as the Large 
-            Hadron Collider. We train the model to classify jets using a self-supervised
-            strategy inspired by the <a href="https://ai.meta.com/blog/yann-lecun-ai-model-i-jepa/">Joint Embedding Predictive Architecture</a>. We use the <a href="https://zenodo.org/records/6619768">JetClass dataset</a> containing
-            100M jets of various known particles to pre-train the model with a data-centric approach — the
-            model uses a fraction of the jet constituents as the context to predict the embeddings of the unseen
-            target constituents. Our pre-trained model fares well with other datasets for standard classification 
-            benchmark tasks. We test our model on two additional downstream tasks: top tagging and differentiating 
-            light-quark jets from gluon jets. We also evaluate our model with task-specific metrics and baselines 
-            and compare it with state-of-the-art models in high-energy physics.
-          </p>
-        </div>
-      </div>
+  <!-- Figure 1: Interactive Architecture -->
+  <figure class="plot-stage reveal" id="stage-arch">
+    <div class="plot-top centered">
+      <span class="plot-label">Figure 1 · HEP-JEPA2 Pretraining Architecture (Click Any Module)</span>
     </div>
-    <!--/ Abstract. -->
+    <div class="arch-svg-wrap">
+      <svg viewBox="0 0 740 232" width="100%" role="img" aria-label="HEP-JEPA2 Architecture Diagram">
+        <defs>
+          <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="currentColor"/>
+          </marker>
+        </defs>
 
-  </div>
-</section>
+        <g class="arch-node" data-arch="mask">
+          <rect x="12" y="72" width="126" height="88" rx="9" fill="var(--bg-subtle)" stroke="var(--rule-strong)" stroke-width="1.2"/>
+          <text x="75" y="98" text-anchor="middle" font-family="Inter,sans-serif" font-size="11.5" font-weight="600" fill="var(--ink)">Unlabelled Jet</text>
+          <text x="75" y="115" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="9.5" fill="var(--ink-muted)">particles · 17 feats</text>
+          <rect x="24" y="128" width="102" height="22" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1"/>
+          <text x="75" y="143" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="9.2" font-weight="600" fill="var(--accent)">C/A Subtree Mask</text>
+        </g>
 
-<section class="hero is-light is-small">
-  <div class="hero-body">
-    <div class="container-flex">
-      <div class="image-container">
-        <br>
-        <br>
-        <img src="./static/images/jepa_schematic_combined.svg"
-             class="interpolation-image"
-             alt="Schematic Diagram for HEP-JEPA"/>
-        <br>
-        <br>
-      </div>
-      <div class="text-container">
-        <h2 class="title is-3">HEP-JEPA Framework</h2>
-        <p>
+        <g class="arch-node" data-arch="teacher">
+          <rect x="192" y="18" width="160" height="72" rx="9" fill="var(--surface)" stroke="var(--teal)" stroke-width="1.4" stroke-dasharray="4,3"/>
+          <text x="272" y="42" text-anchor="middle" font-family="Inter,sans-serif" font-size="11.5" font-weight="600" fill="var(--teal)">EMA Teacher f̄</text>
+          <text x="272" y="59" text-anchor="middle" font-family="Inter,sans-serif" font-size="9.8" fill="var(--ink-muted)">Full jet (stop-grad)</text>
+          <text x="272" y="75" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="9.2" fill="var(--ink-2)">Every-block targets</text>
+        </g>
 
-          Schematic diagram illustrating the working of the HEP-JEPA model. The model has a structure similar to vision transformers.
-          In the first step, the entire jet is divided into patches using a particle jet tokeniser. These tokens are then masked to form the context and
-          target blocks. Each block is fed into the respective encoder to generate the embeddings. The context embedding, along with the special
-          mask tokens, is used by the predictor to predict the embedding of the masked target blocks.
-</p>
-      </div>
+        <g class="arch-node" data-arch="encoder">
+          <rect x="192" y="144" width="160" height="74" rx="9" fill="var(--blue-soft)" stroke="var(--blue)" stroke-width="1.5"/>
+          <text x="272" y="168" text-anchor="middle" font-family="Inter,sans-serif" font-size="11.5" font-weight="600" fill="var(--blue)">Student Encoder fθ</text>
+          <text x="272" y="185" text-anchor="middle" font-family="Inter,sans-serif" font-size="9.8" fill="var(--ink-2)">Visible context only</text>
+          <text x="272" y="201" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="9.2" fill="var(--ink-muted)">Kept for downstream</text>
+        </g>
+
+        <g class="arch-node" data-arch="predictor">
+          <rect x="402" y="144" width="146" height="74" rx="9" fill="var(--surface)" stroke="var(--purple)" stroke-width="1.4"/>
+          <text x="475" y="168" text-anchor="middle" font-family="Inter,sans-serif" font-size="11.5" font-weight="600" fill="var(--purple)">Predictor gφ</text>
+          <text x="475" y="184" text-anchor="middle" font-family="Inter,sans-serif" font-size="9.8" fill="var(--ink-muted)">22 narrow blocks</text>
+          <text x="475" y="201" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="9.2" fill="var(--accent)">+ pT-Rank Queries</text>
+        </g>
+
+        <g class="arch-node" data-arch="loss">
+          <rect x="594" y="64" width="134" height="106" rx="9" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+          <text x="661" y="88" text-anchor="middle" font-family="Inter,sans-serif" font-size="11.5" font-weight="600" fill="var(--accent)">Joint Loss</text>
+          <text x="661" y="108" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="9.8" fill="var(--ink)">ℒlat (hidden)</text>
+          <text x="661" y="125" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="9.8" fill="var(--ink-2)">+ ½ ℒctx (visible)</text>
+          <text x="661" y="142" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="9.8" fill="var(--accent)">+ λ(s) ℒcode</text>
+          <text x="661" y="159" text-anchor="middle" font-family="Inter,sans-serif" font-size="9.2" fill="var(--ink-muted)">K = 16,384 codebook</text>
+        </g>
+
+        <g stroke="var(--ink-muted)" stroke-width="1.35" fill="none" style="color:var(--ink-muted)">
+          <path d="M 138 94 L 188 56" marker-end="url(#arr)"/>
+          <path d="M 138 140 L 188 178" marker-end="url(#arr)"/>
+          <path d="M 272 144 L 272 95" stroke-dasharray="3,3" marker-end="url(#arr)"/>
+          <path d="M 352 181 L 397 181" marker-end="url(#arr)"/>
+          <path d="M 352 54 L 589 96" stroke-dasharray="4,3" marker-end="url(#arr)"/>
+          <path d="M 548 172 L 589 138" marker-end="url(#arr)"/>
+        </g>
+        <text x="284" y="123" font-family="IBM Plex Mono,monospace" font-size="9.2" fill="var(--ink-muted)">EMA</text>
+      </svg>
     </div>
-  </div>
-</section>
+    <div id="arch-info" class="arch-info">
+      <strong>Overview:</strong> Click any module above to inspect how HEP-JEPA2 eliminates local interpolation shortcuts and prevents particle-level target forgetting.
+    </div>
+  </figure>
 
-<section class="section">
-  <div class="container is-max-desktop">
-    <div 
-      class="columns is-centered content box"
-      style="border-radius: 12px; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);"
-    >
-      <!-- Experiments -->
-      <div class="column">
-        <div class="content">
-          <h2 class="title is-3">Experiments</h2>
-            <h3>Few-Shot Learning Evaluations</h3>
-            <p>The model was evaluated on the <strong>JetClass</strong> dataset, where it consistently outperformed models trained from scratch, particularly in low-label regimes:</p>
-              <ul>
-                <li>Two regimes, frozen (pretrained backbone not updated) and fine-tuned were evaluated</li>
-                <li>Evaluated at label fractions: 0.05%, 0.5%, 2%, 10%, and 100%</li>
-                <li>Compared pre-trained HEP-JEPA model with model trained from scratch</li>
-              </ul>
+  <!-- ==================== SECTION 1: BUILDING HEP-JEPA2 ==================== -->
+  <section class="blog-sec" id="building">
+    <div class="sec-header reveal">
+      <div class="sec-num">01 · Method &amp; Design Study</div>
+      <h2 class="sec-title">What a particle-level JEPA must predict and retain</h2>
+    </div>
 
-            <h3>Downstream Task Evaluations</h3>
-            <p>The model was tested on two critical tasks:</p>
-            <ul>
-                <li><strong>Top tagging</strong> using the <em>Top Tagging Reference</em> dataset</li>
-                <li><strong>Quark-gluon jet differentiation</strong> using the <em>quark-gluon tagging</em> dataset</li>
-            </ul>
+    <p class="prose reveal">
+      Applying a JEPA to particle clouds faces two coupled failure modes: if the predictor can interpolate hidden particles from nearby visible neighbours, the encoder ignores global jet structure; meanwhile, particle details rewarded only weakly by the pretext task—track displacement, charge, and particle type—fade out of the moving-average teacher targets.
+    </p>
 
-            <h3>Ablation Studies</h3>
-            <p>The study explored various design choices, including:</p>
-            <ul>
-                <li>Masking strategies (<strong>random vs. contiguous</strong> token selection)</li>
-                <li>Number of target tokens to predict</li>
-                <li>Physics bias in the attention mechanism</li>
-                <li>Integration of <strong>register tokens</strong></li>
-                <li>Impact of <strong>physics-inspired data augmentations</strong></li>
-            </ul>
-
-        </div>
-      </div>
-
-      <!-- Results. -->
-      <div class="column">
-        <h2 class="title is-3">Results and Findings</h2>
-        <div class="columns is-centered">
-          <div class="column content">
-            <h3>Key Findings</h3>
-            <ul>
-                <li><span class="highlight">Physics bias</span> improved performance by approximately <strong>2%</strong></li>
-                <li><span class="highlight">Register tokens</span> increased performance by around <strong>2%</strong></li>
-                <li>The <strong>contiguous masking strategy</strong> with one target token performed best</li>
-                <li>Physics-inspired augmentations did not significantly improve performance</li>
-            </ul>
-
-            <h3>JetClass Metrics</h3>
-            <table>
-                <thead>
-                    <tr>
-                        <th>% of Labels (Size)</th>
-                        <th>Model</th>
-                        <th>Accuracy</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td rowspan="2">0.05% (5K)</td>
-                        <td>From Scratch</td>
-                        <td>0.505</td>
-                    </tr>
-                    <tr>
-                        <td>HEP-JEPA, Fine-Tuning</td>
-                        <td>0.564</td>
-                    </tr>
-                    <tr>
-                        <td rowspan="2">0.5% (50K)</td>
-                        <td>From Scratch</td>
-                        <td>0.586</td>
-                    </tr>
-                    <tr>
-                        <td>HEP-JEPA, Fine-Tuning</td>
-                        <td>0.624</td>
-                    </tr>
-                    <tr>
-                        <td rowspan="2">2% (2M)</td>
-                        <td>From Scratch</td>
-                        <td>0.668</td>
-                    </tr>
-                    <tr>
-                        <td>HEP-JEPA, Fine-Tuning</td>
-                        <td>0.669</td>
-                    </tr>
-                    <tr>
-                        <td rowspan="2">10% (10M)</td>
-                        <td>From Scratch</td>
-                        <td>0.683</td>
-                    </tr>
-                    <tr>
-                        <td>HEP-JEPA, Fine-Tuning</td>
-                        <td>0.685</td>
-                    </tr>
-                    <tr>
-                        <td rowspan="2">100% (100M)</td>
-                        <td>From Scratch</td>
-                        <td>0.698</td>
-                    </tr>
-                    <tr>
-                        <td>HEP-JEPA, Fine-Tuning</td>
-                        <td>0.698</td>
-                    </tr>
-                </tbody>
-            </table>
+    <!-- Figure 2: Intuitive Cambridge/Aachen Subtree Masking Canvas (Uniform 320px height) -->
+    <figure class="plot-stage reveal" id="stage-ca">
+      <div class="plot-top">
+        <span class="plot-label">Figure 2 · Angular Masking Geometry in $(\Delta\eta, \Delta\phi)$</span>
+        <div style="display:flex;align-items:center;gap:0.4rem;flex-wrap:wrap;justify-content:center">
+          <div class="tab-group" role="tablist">
+            <button class="tab-btn active" data-ca="ca" type="button">C/A Subtrees</button>
+            <button class="tab-btn" data-ca="chain" type="button">1D Chain Windows</button>
           </div>
+          <button class="action-chip" id="ca-resample" type="button">Resample</button>
+        </div>
+      </div>
+      <div class="ca-box"><canvas id="canvas-ca" class="ca-canvas"></canvas></div>
+      <figcaption class="plot-cap" id="ca-cap">
+        <strong>Cambridge/Aachen subtree masking hides coherent angular branches while preserving sibling prongs.</strong>
+        With $p_{\mathrm{T}}$ and leading-subjet caps, whole-prong erasure drops from 27% (1D chain windows) to 10%, lifting frozen $k$NN accuracy by +5.3 points.
+      </figcaption>
+    </figure>
+
+    <p class="prose reveal">
+      Starting from a minimal particle-level baseline (<code>HEP-JEPA-P</code>, 8×128, 100M unlabelled JetClass jets), we isolate each design choice one step at a time while holding the pretraining budget fixed.
+    </p>
+
+    <!-- Figure 3: Design Ladder (Left-to-Right Animated Line Plot) -->
+    <figure class="plot-stage reveal" id="stage-ladder">
+      <div class="plot-top centered">
+        <span class="plot-label">Figure 3 · Controlled Design Ladder (Width 128) <span class="dir-badge">↑ higher is better</span></span>
+      </div>
+      <div class="chart-box"><canvas id="chart-ladder"></canvas></div>
+      <figcaption class="plot-cap">
+        <strong>Five controlled changes lift frozen linear probing from 66.3% to 80.2% and $k$NN from 52.9% to 75.6%.</strong>
+        Replacing coordinate queries with $p_{\mathrm{T}}$-rank queries delivers the largest single jump (+8.3 linear, +12.6 $k$NN); pairing every-block supervision with context self-distillation adds +2.4 pts linear only when both are active together.
+      </figcaption>
+    </figure>
+
+    <div class="eq-scrolly" id="eq-scrolly">
+      <div class="eq-sticky">
+        <div class="eq-progress-dots" aria-hidden="true">
+          <span class="eq-dot" data-eq-dot="1"></span>
+          <span class="eq-dot" data-eq-dot="2"></span>
+          <span class="eq-dot" data-eq-dot="3"></span>
+        </div>
+
+        <div class="eq-formula" role="group" aria-label="HEP-JEPA2 pretraining loss equation">
+          <span class="eq-piece eq-op" data-eq-step="0">$\mathcal{L} =$</span>
+
+          <span class="eq-piece eq-term-wrap lat" data-eq-step="1" data-eq-term="lat" tabindex="0">
+            <span class="eq-chip">$\mathcal{L}_{\mathrm{lat}}$</span>
+            <span class="eq-term-name">Masked prediction</span>
+          </span>
+
+          <span class="eq-piece eq-op" data-eq-step="2">$+$</span>
+
+          <span class="eq-piece eq-term-wrap ctx" data-eq-step="2" data-eq-term="ctx" tabindex="0">
+            <span class="eq-chip">$\frac{1}{2}\,\mathcal{L}_{\mathrm{ctx}}$</span>
+            <span class="eq-term-name">Context distillation</span>
+          </span>
+
+          <span class="eq-piece eq-op" data-eq-step="3">$+$</span>
+
+          <span class="eq-piece eq-term-wrap code" data-eq-step="3" data-eq-term="code" tabindex="0">
+            <span class="eq-chip">$\lambda(s)\,\mathcal{L}_{\mathrm{code}}$</span>
+            <span class="eq-term-name">Decaying codebook</span>
+          </span>
+
+          <span class="eq-piece eq-sched" data-eq-step="3">$\lambda(s) = 1 - 0.9\,\dfrac{s}{S}$</span>
+        </div>
+
+        <div class="eq-popout-slot">
+          <div class="eq-popout" id="eq-popout" role="status" aria-live="polite"></div>
+          <div class="eq-hint" id="eq-hint">Hover over any boxed term above for its explanation</div>
         </div>
       </div>
     </div>
 
-    <hr style="border: none; height: 2px; box-shadow: 0px 4px 6px -4px rgba(0, 0, 0, 0.5); margin: 20px 0;">
+    <p class="prose reveal">
+      Scaling the recipe shows that <strong>depth outperforms width at half the cost</strong>: 16-block <code>HEP-JEPA2-D</code> beats 8-block <code>HEP-JEPA2-W</code> on every read-out with 46% of its parameters, while distilling frozen W into S (<code>S-distilled</code>) recovers two thirds of the $k$NN gap at ParT inference cost.
+    </p>
 
+    <div class="table-wrap reveal">
+      <table class="acad">
+        <thead>
+          <tr><th>Model</th><th>Shape</th><th>Params</th><th>GFLOPs</th><th>GPU-h</th><th>Linear</th><th>$k$NN</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>HEP-JEPA2-S</strong></td><td>128 × 8</td><td>2.4 M</td><td>0.50</td><td>154</td><td>80.21%</td><td>75.57%</td></tr>
+          <tr><td><strong>HEP-JEPA2-S-distilled</strong></td><td>128 × 8 (W)</td><td>2.4 M</td><td>0.50</td><td>—</td><td>80.81%</td><td>76.32%</td></tr>
+          <tr><td><strong>HEP-JEPA2-W</strong></td><td>512 × 8</td><td>32.1 M</td><td>5.12</td><td>199</td><td>81.84%</td><td>76.68%</td></tr>
+          <tr class="hl"><td><strong>HEP-JEPA2-D</strong></td><td>256 × 16</td><td>14.7 M</td><td>2.76</td><td>160</td><td>82.17%</td><td>78.73%</td></tr>
+          <tr><td>ParT (reference)</td><td>128 × 8+2</td><td>2.1 M</td><td>0.34</td><td>—</td><td>—</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
 
-    <div class="columns is-centered">
-      <div class="column">
-        <div 
-          class="content box has-background-white-ter p-5"
-          style="border-radius: 12px; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);"
-        >
-          <h2 class="title is-3">Validation Loss Performance</h2>
-          <p>
-            Validation loss vs. training step for the two benchmark
-            odels training in a few-shot learning setting for jet classification
-            n the JetClass dataset with 0.5% labels (i.e., 50000 training sam-
-            les). One model is trained from scratch, whereas the pre-trained
-            EP-JEPA model is fine-tuned.
-          </p>
-          <div class="is-flex is-justify-content-center">
-            <img 
-              src="./static/images/val_50k.svg" 
-              alt="Validation loss vs. Training step"
-              style="width: 80%; padding-right: 40px"
-            />
-          </div>
-          <p style="margin-top: 20px">
-            The validation loss falls quickly
-            or the HEP-JEPA model — it achieves the same minimum valida-
-            ion loss as the model trained from scratch three times faster
-          </p>
-        </div>
-      </div>
-
-      <!-- Results. -->
-      <div class="column">
-        <div 
-          class="content box has-background-white-ter p-5"
-          style="border-radius: 12px; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);"
-        >
-          <h2 class="title is-3">Visualization</h2>
-          <p>
-            We visualise the representation learned by HEP-JEPA on
-            50k samples of JetClass sampled uniformly from each class.
-            We construct the embedding for a sample by concatenating
-            the max and mean pooling of the outputs of the context
-            encoder and apply t-SNE on the pooled embedding.
-          </p>
-          <div class="is-flex is-justify-content-center">
-            <img 
-              src="./static/images/tsne.png" 
-              alt="Validation loss vs. Training step"
-              style="width: 80%; border-radius: 8px;"
-            />
-          </div>
-          <p>
-            We observe that events that
-            contain lepton(s) are pushed to the right, while hadronic
-            events are more towards the left.
-          </p>
-
-
-        </div>
-      </div>
+  <!-- ==================== SECTION 2: BENCHMARKS ==================== -->
+  <section class="blog-sec" id="benchmarks">
+    <div class="sec-header reveal">
+      <div class="sec-num">02 · Downstream Benchmarks</div>
+      <h2 class="sec-title">Label efficiency, full-label tagging, and detector transfer</h2>
     </div>
 
+    <p class="prose reveal">
+      Across the JetClass label-scaling curve, <strong>HEP-JEPA2 saves more than an order of magnitude of labelled jets</strong>: a frozen linear probe on 1k labels beats training from scratch on 10k, and fine-tuning on 100k beats scratch on 1M (boosting 1k QCD rejection by $16\times$ on $t\to bqq'$ and $13\times$ on $H\to b\bar b$).
+    </p>
 
-    <hr style="border: none; height: 2px; box-shadow: 0px 4px 6px -4px rgba(0, 0, 0, 0.5); margin: 20px 0;">
-
-
-    <!-- Concurrent Work. -->
-    <div class="columns is-centered">
-      <div class="column is-full-width">
-        <h2 class="title is-3">Related Links</h2>
-
-        <div class="content has-text-justified">
-          <p>Several recent works have explored foundation models and self-supervised learning in high-energy physics (HEP).</p>  
-
-          <p><a href="https://arxiv.org/abs/2404.16091">OmniLearn</a> and <a href="https://arxiv.org/abs/2202.03772">Particle Transformer</a> use transformer-based architectures for HEP tasks, relying on supervised learning with simulated data and generative modelling.</p>  
-
-          <p><a href="https://arxiv.org/abs/2401.13537">Masked Particle Modelling (MPM)</a> and <a href="https://arxiv.org/abs/2403.05618">OmniJet-α</a> adapt masked modeling and generative pre-training from natural language processing to collider physics.</p>  
-
-          <p>Concurrent to our work, <a href="https://arxiv.org/abs/2412.05333">J-JEPA</a> adapts the JEPA paradigm for the task of top tagging — the authors pre-train the model on 1% of the top jet and light jet samples from JetClass and evaluate downstream performance on the Top Tagging Reference dataset. However, unlike our data-centric approach, the authors generate context / target tokens through clustering subjets. We also show more comprehensive evaluations on the entire JetClass dataset and downstream applications with better performance on the tasks.</p>
-
-          <p>Contrastive learning methods, such as those in <a href="https://arxiv.org/abs/2108.04253">Dillon et al. (2022)</a>, follow frameworks like <a href="https://arxiv.org/abs/2002.05709">SimCLR</a>, but require carefully selected negative samples. In contrast, <a href="https://arxiv.org/abs/2301.08243">Joint Embedding Predictive Architectures (JEPA)</a> have shown promising results in images, videos, and point clouds by learning in latent space without a decoder.</p>  
-
-          <p>For an extensive survey on foundation models in HEP, see <a href="https://indico.in2p3.fr/event/33412/contributions/143801/attachments/87125/131479/Foundation_models_for_HEP_Anna_Hallin.pdf">this</a> and <a href="https://iml-wg.github.io/HEPML-LivingReview/#foundation-models-llms">this</a>.</p>
+    <!-- Figure 4: Few-Label Scaling (Left-to-Right Animated Line Plot) -->
+    <figure class="plot-stage reveal" id="stage-fewlabel">
+      <div class="plot-top">
+        <span class="plot-label">Figure 4 · Few-Label Scaling (1k → 100M) <span class="dir-badge">↑ higher is better</span></span>
+        <div class="tab-group" role="tablist">
+          <button class="tab-btn active" data-few="finetune" type="button">Fine-Tuned</button>
+          <button class="tab-btn" data-few="frozen" type="button">Frozen Linear</button>
         </div>
       </div>
-    </div>
-    <!--/ Concurrent Work. -->
+      <div class="chart-box"><canvas id="chart-fewlabel"></canvas></div>
+      <figcaption class="plot-cap">
+        <strong>Over 10× label efficiency across both fine-tuned and frozen read-outs.</strong>
+        At 1k labels, frozen HEP-JEPA2-D reaches 75.9%—nearly 8 points above published MPMv2's strongest 1k read-out (68.1%).
+      </figcaption>
+    </figure>
 
-  </div>
-</section>
+    <p class="prose reveal">
+      At the full 100M JetClass scale, every mass-free HEP-JEPA2 encoder surpasses all published mass-free baselines (85.62% for D). With particle masses included, <strong>HEP-JEPA2-D reaches 86.57% accuracy and 0.9885 AUC</strong>—matching Lorentz-equivariant L-GATr without built-in equivariance.
+    </p>
 
-<hr style="border: none; height: 2px; box-shadow: 0px 4px 6px -4px rgba(0, 0, 0, 0.5); margin: 20px 0;">
-
-<section class="section" id="Sponsors">
-  <div class="container is-max-desktop content">
-    <h2 class="title">Sponsors</h2>
-    <div class="content has-text-justified">
-      <p>We are looking for sponsors and collaborators! </p>
-      <p> If you would like to sponsor or collaborate on future iterations of this work (or other works from our lab) please reach out to subhadip.mitra&lt;AT&gt;iiit.ac.in or jai.bardhan&lt;AT&gt;alumni.iiit.ac.in</p>
-    </div>
-  </div>
-</section>
-
-<hr style="border: none; height: 2px; box-shadow: 0px 4px 6px -4px rgba(0, 0, 0, 0.5); margin: 20px 0;">
-
-<section class="section" id="BibTeX">
-  <div class="container is-max-desktop content">
-    <h2 class="title">BibTeX</h2>
-    <pre><code>@misc{bardhan2025hepjepafoundationmodelcollider,
-      title={HEP-JEPA: A foundation model for collider physics using joint embedding predictive architecture}, 
-      author={Jai Bardhan and Radhikesh Agrawal and Abhiram Tilak and Cyrin Neeraj and Subhadip Mitra},
-      year={2025},
-      eprint={2502.03933},
-      archivePrefix={arXiv},
-      primaryClass={cs.LG},
-      url={https://arxiv.org/abs/2502.03933}, 
-}</code></pre>
-  </div>
-</section>
-
-
-<footer class="footer">
-  
-  <div class="container">
-    <!-- <div class="content has-text-centered"> -->
-      <!-- <a class="icon-link"
-         href="./static/videos/nerfies_paper.pdf">
-        <i class="fas fa-file-pdf"></i>
-      </a> -->
-      <!-- <a class="icon-link" href="https://github.com/keunhong" class="external-link" disabled>
-        <i class="fab fa-github"></i>
-      </a> -->
-    <!-- </div> -->
-    <div class="columns is-centered">
-      <div class="column is-6 is-size-6">
-        <div class="content">
-          <p>
-            This website is based on the template from the <a href="https://github.com/nerfies/nerfies.github.io">Nerfies</a> website under the <a rel="license" href="http://creativecommons.org/licenses/by-sa/4.0/">Creative
-            Commons Attribution-ShareAlike 4.0 International License</a>.
-          </p>
+    <!-- Figure 5: JetClass 20M Comparison (Vertical Bars) -->
+    <figure class="plot-stage reveal" id="stage-jcbar">
+      <div class="plot-top">
+        <span class="plot-label">Figure 5 · JetClass 20M Comparison <span class="dir-badge">↑ higher is better</span></span>
+        <div class="tab-group" role="tablist">
+          <button class="tab-btn active" data-jc="frozen" type="button">Frozen Probes</button>
+          <button class="tab-btn" data-jc="nomass" type="button">100M (Mass-Free)</button>
+          <button class="tab-btn" data-jc="mass" type="button">100M (+Mass)</button>
         </div>
       </div>
-    </div>
-  </div>
+      <div class="chart-box"><canvas id="chart-jcbar"></canvas></div>
+      <figcaption class="plot-cap">
+        <strong>Strongest frozen and mass-free results on JetClass, and level with L-GATr with particle masses.</strong>
+        Orange marks HEP-JEPA2-D, blue marks other HEP-JEPA2 scales, and grey marks published or controlled baselines.
+      </figcaption>
+    </figure>
 
+    <p class="prose reveal">
+      Pretraining on fast CMS Delphes simulation transfers directly to kinematics-only Pythia quark/gluon jets, Delphes top tagging, and the <strong>full Geant4 ATLAS top-tagging open dataset</strong> evaluated under official systematic uncertainties.
+    </p>
+
+    <!-- Figure 6: Cross-Detector Transfer (Vertical Bars) -->
+    <figure class="plot-stage reveal" id="stage-transfer">
+      <div class="plot-top">
+        <span class="plot-label">Figure 6 · Cross-Detector Transfer <span class="dir-badge">↑ higher is better</span></span>
+        <div class="tab-group" role="tablist">
+          <button class="tab-btn active" data-tr="atlas" type="button">ATLAS Geant4 (9M)</button>
+          <button class="tab-btn" data-tr="top" type="button">Delphes Top (1.2M)</button>
+          <button class="tab-btn" data-tr="qg" type="button">Quark / Gluon (1.6M)</button>
+        </div>
+      </div>
+      <div class="chart-box"><canvas id="chart-transfer"></canvas></div>
+      <figcaption class="plot-cap">
+        <strong>Consistent transfer gains across three detector shifts.</strong>
+        On 9M full-sim ATLAS jets, HEP-JEPA2-D reaches $\mathrm{Rej}_{50}=201.9 \pm 3.5$ at 44.2% total systematic uncertainty (vs. 174.9 from scratch); on Delphes top tagging it reaches $\mathrm{Rej}_{30}=2368$.
+      </figcaption>
+    </figure>
+  </section>
+
+  <!-- ==================== SECTION 3: ANOMALY & SYMMETRIES ==================== -->
+  <section class="blog-sec" id="anomaly">
+    <div class="sec-header reveal">
+      <div class="sec-num">03 · Anomaly Detection &amp; Collider Readiness</div>
+      <h2 class="sec-title">Two weak-supervision regimes and magnetic-field physics</h2>
+    </div>
+
+    <p class="prose reveal">
+      On the LHC Olympics dijet resonance benchmark (weak supervision without signal labels), our kinematics-only encoders reveal two complementary regimes: fine-tuning dominates above ~1000 injected events, while boosted trees on 32 frozen principal components stay reliable down to 300 events where fine-tuning fails.
+    </p>
+
+    <!-- Figure 7: LHCO (Left-to-Right Animated Line Plot) -->
+    <figure class="plot-stage reveal" id="stage-lhco">
+      <div class="plot-top">
+        <span class="plot-label">Figure 7 · LHC Olympics (300 → 5000) <span class="dir-badge">↑ higher is better</span></span>
+        <div class="tab-group" role="tablist">
+          <button class="tab-btn active" data-lhco="two" type="button">2-Prong (X,Y → qq)</button>
+          <button class="tab-btn" data-lhco="three" type="button">3-Prong (X,Y → qqq)</button>
+        </div>
+      </div>
+      <div class="chart-box"><canvas id="chart-lhco"></canvas></div>
+      <figcaption class="plot-cap">
+        <strong>Fine-tuned HEP-JEPA2 beats 56 substructure observables by 15–25 pts above 1k signal events; frozen PCA + trees stays reliable below.</strong>
+        On JetClass weak supervision, a linear classifier on frozen HEP-JEPA2-S also detects 0.5% $H\to b\bar b$ signals (~8× improvement).
+      </figcaption>
+    </figure>
+
+    <p class="prose reveal">
+      Every model respects exact detector symmetries to $\le 0.3$ pts, limits high-$p_{\mathrm{T}}$ extrapolation loss to $0.3$–$0.5$ pts (vs. $3.4$–$3.6$ from scratch), and leaves mass sculpting unchanged. Breaking $B$-field bending via $\phi$-reflection alone or $90^\circ$ rotation shifts both 1M pretrained and 100M from-scratch taggers alike—showing that pretraining extracts real solenoidal track bending two orders of magnitude earlier in labels.
+    </p>
+
+    <!-- Figure 8: Solenoidal B-Field Symmetry Check (Grouped Vertical Bars) -->
+    <figure class="plot-stage reveal" id="stage-sym">
+      <div class="plot-top centered">
+        <span class="plot-label">Figure 8 · Detector Symmetries &amp; B-Field <span class="dir-badge">closer to 0 = symmetric</span></span>
+      </div>
+      <div class="chart-box"><canvas id="chart-sym"></canvas></div>
+      <figcaption class="plot-cap">
+        <strong>Track bending is real detector physics learned at 1M labels via pretraining and at 100M labels via supervision.</strong>
+        Exact symmetries ($\phi$-reflect+$C$, $z\to -z$) hold within $\le 0.25$ pts; flipping the $B$-field without conjugating charge drops both 1M HEP-JEPA2-D and 100M ParT by ~5 pts.
+      </figcaption>
+    </figure>
+  </section>
+
+  <!-- ==================== SECTION 4: FULL PHYSICS SECTION ==================== -->
+  <section class="blog-sec" id="physics">
+    <div class="sec-header reveal">
+      <div class="sec-num">04 · Inside the Frozen Representation</div>
+      <h2 class="sec-title">What jet physics survives without labels—and where it lives</h2>
+    </div>
+
+    <p class="prose reveal">
+      Probing the frozen mass-free encoders directly separates what latent prediction learns from masked token reconstruction (MPM). Both recover single-scale summaries equally well (soft-drop mass $R^2\approx 0.80$, multiplicity $0.99$) and all 101 energy flow polynomials up to degree five ($1-R^2 \le 0.02$), but <strong>HEP-JEPA2 pulls ahead whenever a particle or prong must encode its relation to the wider decay</strong>.
+    </p>
+
+    <!-- Figure 9: Complete Physics Probes (Probes, Counterfactual Surgery, Selective Forgetting) -->
+    <figure class="plot-stage reveal" id="stage-phys">
+      <div class="plot-top">
+        <span class="plot-label">Figure 9 · Frozen Physics Probes <span class="dir-badge" id="phys-dir">↑ higher is better</span></span>
+        <div class="tab-group" role="tablist">
+          <button class="tab-btn active" data-phys="probes" type="button">Prongs &amp; Flavour</button>
+          <button class="tab-btn" data-phys="cf" type="button">Top→W Surgery</button>
+          <button class="tab-btn" data-phys="pid" type="button">Lepton PID Loss</button>
+        </div>
+      </div>
+      <div class="chart-box"><canvas id="chart-phys"></canvas></div>
+      <figcaption class="plot-cap" id="phys-cap">
+        <strong>Frozen HEP-JEPA2 particle embeddings segment prongs, align $Z_{b\bar b}$ with $H_{b\bar b}$ across decays (79% vs. 45% MPM), recover unseen $Z$ flavour (89.4%), and separate $b$- from $W$-prongs unsupervised (0.73 AUC).</strong>
+        Switch tabs to inspect zero-shot counterfactual top-quark surgery and selective electron/muon forgetting.
+      </figcaption>
+    </figure>
+
+    <p class="prose reveal">
+      Tracking probes block by block reveals how this structure emerges. Through mid-depth, all trained encoders behave alike; beyond mid-depth, MPM flattens and preserves raw jet orientation ($R^2 \approx 0.79$) and Energy Mover's Distance alignment, whereas <strong>HEP-JEPA2 continues refining class and multi-prong $\tau_{32}$ while shedding orientation dependence and between-class EMD alignment</strong>—without imposing rotational symmetry.
+    </p>
+
+    <!-- Figure 10: Depth Organisation + EMD Geometry (Left-to-Right Animated Line Plot) -->
+    <figure class="plot-stage reveal" id="stage-depth">
+      <div class="plot-top">
+        <span class="plot-label">Figure 10 · Depth Organisation <span class="dir-badge" id="depth-dir">↓ lower = more invariant</span></span>
+        <div class="tab-group" role="tablist">
+          <button class="tab-btn active" data-depth="ori" type="button">Orientation (R²)</button>
+          <button class="tab-btn" data-depth="cls" type="button">JetClass (%)</button>
+          <button class="tab-btn" data-depth="tau" type="button">Within-Class τ₃₂</button>
+          <button class="tab-btn" data-depth="emd" type="button">Between-Class EMD</button>
+        </div>
+      </div>
+      <div class="chart-box"><canvas id="chart-depth"></canvas></div>
+      <figcaption class="plot-cap" id="depth-cap">
+        <strong>Shallow blocks retain local particle geometry; deep blocks organise around decay topology.</strong>
+        Linear and nonlinear jet-orientation decodability drop sharply in the deeper blocks of HEP-JEPA2 (to $R^2=0.46$–$0.52$) precisely where class accuracy and $\tau_{32}$ keep climbing.
+      </figcaption>
+    </figure>
+
+    <p class="prose reveal">
+      Visualising the pooled frozen features directly via a two-dimensional <strong>MERIDIAN</strong> embedding shows this separation at a glance. Across the HEP-JEPA2 family, $62$–$67\%$ of a jet's 15 nearest neighbours in the full feature space share its own decay class—with $W$ and $Z$ jets sharing one region and $t\to b\ell\nu$, $H\to \ell\nu qq'$, $t\to bqq'$, and $H\to b\bar b$ forming tight clusters—against $46$–$52\%$ for MPM, where hadronic classes overlap much more broadly.
+    </p>
+
+    <!-- Figure 11: Interactive Subsampled MERIDIAN Representation Map -->
+    <figure class="plot-stage reveal" id="stage-meridian">
+      <div class="plot-top centered">
+        <span class="plot-label">Figure 11 · Frozen Feature Map (MERIDIAN) <span class="dir-badge">6,000 aligned validation jets</span></span>
+      </div>
+      <div class="meridian-controls">
+        <div class="tab-group" role="tablist" aria-label="MERIDIAN model selector">
+          <button class="tab-btn active" data-meridian="compare" type="button">Compare</button>
+          <button class="tab-btn" data-meridian="hepjepa2_s" type="button">HEP-JEPA2-S</button>
+          <button class="tab-btn" data-meridian="hepjepa2_w" type="button">HEP-JEPA2-W</button>
+          <button class="tab-btn" data-meridian="hepjepa2_d" type="button">HEP-JEPA2-D</button>
+          <button class="tab-btn" data-meridian="mpm_s" type="button">MPM-S</button>
+          <button class="tab-btn" data-meridian="mpm_w" type="button">MPM-W</button>
+        </div>
+      </div>
+      <div class="meridian-box is-compare" id="meridian-box">
+        <div class="meridian-panel-bar left" id="meridian-bar-left">
+          <select class="meridian-select" id="meridian-select-left" aria-label="Left comparison model">
+            <option value="hepjepa2_s" selected>HEP-JEPA2-S</option>
+            <option value="hepjepa2_w">HEP-JEPA2-W</option>
+            <option value="hepjepa2_d">HEP-JEPA2-D</option>
+            <option value="mpm_s">MPM-S</option>
+            <option value="mpm_w">MPM-W</option>
+          </select>
+          <span class="meridian-stat" id="meridian-stat-left">15-NN own class: 62%</span>
+        </div>
+        <div class="meridian-panel-bar right" id="meridian-bar-right">
+          <select class="meridian-select" id="meridian-select-right" aria-label="Right comparison model">
+            <option value="hepjepa2_s">HEP-JEPA2-S</option>
+            <option value="hepjepa2_w">HEP-JEPA2-W</option>
+            <option value="hepjepa2_d">HEP-JEPA2-D</option>
+            <option value="mpm_s" selected>MPM-S</option>
+            <option value="mpm_w">MPM-W</option>
+          </select>
+          <span class="meridian-stat" id="meridian-stat-right">15-NN own class: 52%</span>
+        </div>
+        <canvas id="canvas-meridian" class="meridian-canvas" aria-label="Interactive MERIDIAN two-dimensional scatter map of frozen jet features"></canvas>
+        <div class="meridian-loading" id="meridian-loading">Loading 6,000-jet MERIDIAN map…</div>
+      </div>
+      <div class="meridian-legend" id="meridian-legend" role="group" aria-label="Filter jet decay class"></div>
+      <figcaption class="plot-cap" id="meridian-cap">
+        <strong>Frozen HEP-JEPA2 features group jets by decay far more cleanly than MPM (62–67% vs. 46–52% 15-NN same-class share in full feature space).</strong>
+        Procrustes-aligned MERIDIAN embeddings built on 30k JetClass validation jets (6,000 stratified jets shown; 600 per class). Switch models to watch the same jets reorganise, or hover/click any decay class above to isolate it.
+      </figcaption>
+    </figure>
+
+    <p class="prose reveal">
+      This depth split yields clear analysis guidance: use <strong>deep blocks</strong> for jet tagging, prong roles, and weak supervision, and <strong>shallow blocks</strong> when preserving raw energy-flow geometry. Tasks needing frozen electron/muon separation require either an explicit particle-type pretraining target (restoring 97%) or fine-tuning.
+    </p>
+  </section>
+
+  <!-- ==================== SECTION 5: CODE & CITATION (COLLAPSED) ==================== -->
+  <section class="blog-sec" id="code">
+    <div class="sec-header reveal">
+      <div class="sec-num">05 · Code, Models &amp; Citation</div>
+      <h2 class="sec-title">Reproducibility &amp; release</h2>
+    </div>
+
+    <details class="fold reveal">
+      <summary>
+        <span>Quick Start — Load Pretrained Encoders in Plain PyTorch</span>
+        <span class="fold-cue">Expand</span>
+      </summary>
+      <div class="fold-body">
+        <div class="code-block">
+          <button class="copy-btn" data-target="py-code" type="button">COPY</button>
+          <pre id="py-code">import hepjepa2, torch
+
+# Load pretrained backbone ('hepjepa2-S', 'hepjepa2-S-distilled', 'hepjepa2-W', 'hepjepa2-D')
+model = hepjepa2.load("hepjepa2-D").eval().cuda()
+
+inputs = hepjepa2.make_inputs(features, vectors, mask)
+with torch.no_grad():
+    jet_emb = model.embed(inputs)             # (B, 256) frozen jet embedding
+    probs   = model.predict_proba(inputs)     # (B, 10) JetClass probabilities</pre>
+        </div>
+      </div>
+    </details>
+
+    <details class="fold reveal">
+      <summary>
+        <span>Pretrained Checkpoints &amp; Model Zoo (Hugging Face Hub — Soon)</span>
+        <span class="fold-cue">Expand</span>
+      </summary>
+      <div class="fold-body">
+        <div class="table-wrap" style="margin:0.85rem 0 0">
+          <table class="acad">
+            <thead>
+              <tr><th>Checkpoint</th><th>Dim × Blocks</th><th>Params</th><th>Frozen Lin.</th><th>100M (+m)</th><th>ATLAS Rej<sub>50</sub></th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>hepjepa2-S</code></td><td>128 × 8</td><td>2.4 M</td><td>80.21%</td><td>86.17%</td><td>187.9</td></tr>
+              <tr><td><code>hepjepa2-S-distilled</code></td><td>128 × 8</td><td>2.4 M</td><td>80.81%</td><td>86.19%</td><td>—</td></tr>
+              <tr><td><code>hepjepa2-W</code></td><td>512 × 8</td><td>32.1 M</td><td>81.84%</td><td>86.51%</td><td>—</td></tr>
+              <tr class="hl"><td><code>hepjepa2-D</code></td><td>256 × 16</td><td>14.7 M</td><td>82.17%</td><td>86.57%</td><td>201.9</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </details>
+
+    <div id="bibtex" class="reveal" style="margin-top:2rem">
+      <div class="code-block">
+        <button class="copy-btn" data-target="bib-code" type="button">COPY</button>
+        <pre id="bib-code">@article{neeraj2026hepjepa2,
+  title   = {HEP-JEPA2: Dissecting Self-supervised Latent Prediction for Collider Physics},
+  author  = {Neeraj, Cyrin and Bardhan, Jai and Tilak, Abhiram and Mitra, Subhadip},
+  journal = {arXiv preprint arXiv:26XX.XXXXX},
+  year    = {2026}
+}</pre>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="horizon-footer">
+  <img class="horizon-img light" src="assets/horizon-light.jpg?v=4k" alt="" aria-hidden="true" />
+  <img class="horizon-img dark" src="assets/horizon-dark.jpg?v=4k" alt="" aria-hidden="true" />
+  <div class="horizon-fade" aria-hidden="true"></div>
+  <div class="horizon-meta">
+    <div>
+      HEP-JEPA2 &nbsp;·&nbsp; Contact: cneeraj&lt;AT&gt;iisertvm.ac.in &nbsp;·&nbsp;
+      jai.bardhan&lt;AT&gt;cvut.cz &nbsp;·&nbsp;
+      subhadip.mitra&lt;AT&gt;iiit.ac.in &nbsp;·&nbsp;
+      Follow-up to <a href="./v1/" target="_blank" rel="noopener">HEP-JEPA (2025)</a>
+    </div>
+    <div class="horizon-caption">Self-supervised latent prediction · 100M jets · JetClass · ATLAS · LHCO</div>
+  </div>
 </footer>
 
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="app.js?v=8.16"></script>
 </body>
 </html>
