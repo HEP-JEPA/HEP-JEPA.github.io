@@ -363,7 +363,7 @@
   <section class="blog-sec" id="anomaly">
     <div class="sec-header reveal">
       <div class="sec-num">03 · Anomaly Detection &amp; Collider Readiness</div>
-      <h2 class="sec-title">Two weak-supervision regimes and magnetic-field physics</h2>
+      <h2 class="sec-title">Two weak-supervision regimes</h2>
     </div>
 
     <p class="prose reveal">
@@ -525,13 +525,17 @@
           <button class="copy-btn" data-target="py-code" type="button">COPY</button>
           <pre id="py-code">import hepjepa2, torch
 
-# Load pretrained backbone ('hepjepa2-S', 'hepjepa2-S-distilled', 'hepjepa2-W', 'hepjepa2-D')
-model = hepjepa2.load("hepjepa2-D").eval().cuda()
+# Load a pretrained backbone ('hepjepa2-S', 'hepjepa2-S-distilled', 'hepjepa2-W', 'hepjepa2-D')
+model = hepjepa2.load("hepjepa2-D", device="cuda")   # returned in eval mode
 
-inputs = hepjepa2.make_inputs(features, vectors, mask)
+# p4: (B, N, 4) particle four-momenta (E, px, py, pz) in GeV, zero rows are padding
+# particle_features: (B, N, 10) JetClass particle features (charge, particle type, d0, dz and their errors)
+feats, mask = hepjepa2.make_inputs(p4, particle_features, max_particles=80)
+feats, mask = torch.from_numpy(feats).cuda(), torch.from_numpy(mask).cuda()
+
 with torch.no_grad():
-    jet_emb = model.embed(inputs)             # (B, 256) frozen jet embedding
-    probs   = model.predict_proba(inputs)     # (B, 10) JetClass probabilities</pre>
+    jet_emb = model.embed(feats, mask)          # (B, 2048) frozen jet features
+    probs   = model.predict_proba(feats, mask)  # (B, 10) JetClass probabilities</pre>
         </div>
       </div>
     </details>
