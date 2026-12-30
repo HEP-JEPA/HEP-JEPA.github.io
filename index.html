@@ -14,7 +14,7 @@
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]});"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
-  <link rel="stylesheet" href="styles.css?v=8.20" />
+  <link rel="stylesheet" href="styles.css?v=8.21" />
 </head>
 <body>
 <div class="scroll-rail" id="scroll-rail"></div>
@@ -523,19 +523,19 @@
       <div class="fold-body">
         <div class="code-block">
           <button class="copy-btn" data-target="py-code" type="button">COPY</button>
-          <pre id="py-code">import hepjepa2, torch
+          <pre id="py-code"><span class="tok-kw">import</span> hepjepa2<span class="tok-punc">,</span> torch
 
-# Load a pretrained backbone ('hepjepa2-S', 'hepjepa2-S-distilled', 'hepjepa2-W', 'hepjepa2-D')
-model = hepjepa2.load("hepjepa2-D", device="cuda")   # returned in eval mode
+<span class="tok-cm"># Backbones: 'hepjepa2-S', 'hepjepa2-S-distilled', 'hepjepa2-W', 'hepjepa2-D'</span>
+model <span class="tok-punc">=</span> hepjepa2<span class="tok-punc">.</span><span class="tok-fn">load</span><span class="tok-punc">(</span><span class="tok-str">"hepjepa2-D"</span><span class="tok-punc">,</span> <span class="tok-arg">device</span><span class="tok-punc">=</span><span class="tok-str">"cuda"</span><span class="tok-punc">)</span>   <span class="tok-cm"># returned in eval mode</span>
 
-# p4: (B, N, 4) particle four-momenta (E, px, py, pz) in GeV, zero rows are padding
-# particle_features: (B, N, 10) JetClass particle features (charge, particle type, d0, dz and their errors)
-feats, mask = hepjepa2.make_inputs(p4, particle_features, max_particles=80)
-feats, mask = torch.from_numpy(feats).cuda(), torch.from_numpy(mask).cuda()
+<span class="tok-cm"># p4: (B, N, 4) four-momenta (E, px, py, pz) in GeV; zero rows are padding</span>
+<span class="tok-cm"># particle_features: (B, N, 10) JetClass features (charge, PID, d0, dz &amp; errors)</span>
+feats<span class="tok-punc">,</span> mask <span class="tok-punc">=</span> hepjepa2<span class="tok-punc">.</span><span class="tok-fn">make_inputs</span><span class="tok-punc">(</span>p4<span class="tok-punc">,</span> particle_features<span class="tok-punc">,</span> <span class="tok-arg">max_particles</span><span class="tok-punc">=</span><span class="tok-num">80</span><span class="tok-punc">)</span>
+feats<span class="tok-punc">,</span> mask <span class="tok-punc">=</span> torch<span class="tok-punc">.</span><span class="tok-fn">from_numpy</span><span class="tok-punc">(</span>feats<span class="tok-punc">).</span><span class="tok-fn">cuda</span><span class="tok-punc">(),</span> torch<span class="tok-punc">.</span><span class="tok-fn">from_numpy</span><span class="tok-punc">(</span>mask<span class="tok-punc">).</span><span class="tok-fn">cuda</span><span class="tok-punc">()</span>
 
-with torch.no_grad():
-    jet_emb = model.embed(feats, mask)          # (B, 2048) frozen jet features
-    probs   = model.predict_proba(feats, mask)  # (B, 10) JetClass probabilities</pre>
+<span class="tok-kw">with</span> torch<span class="tok-punc">.</span><span class="tok-fn">no_grad</span><span class="tok-punc">():</span>
+    jet_emb <span class="tok-punc">=</span> model<span class="tok-punc">.</span><span class="tok-fn">embed</span><span class="tok-punc">(</span>feats<span class="tok-punc">,</span> mask<span class="tok-punc">)</span>          <span class="tok-cm"># (B, 2048) frozen jet features</span>
+    probs   <span class="tok-punc">=</span> model<span class="tok-punc">.</span><span class="tok-fn">predict_proba</span><span class="tok-punc">(</span>feats<span class="tok-punc">,</span> mask<span class="tok-punc">)</span>  <span class="tok-cm"># (B, 10) JetClass probabilities</span></pre>
         </div>
       </div>
     </details>
@@ -565,12 +565,12 @@ with torch.no_grad():
     <div id="bibtex" class="reveal" style="margin-top:2rem">
       <div class="code-block">
         <button class="copy-btn" data-target="bib-code" type="button">COPY</button>
-        <pre id="bib-code">@article{neeraj2026hepjepa2,
-  title   = {HEP-JEPA2: Dissecting Self-supervised Latent Prediction for Collider Physics},
-  author  = {Neeraj, Cyrin and Bardhan, Jai and Tilak, Abhiram and Mitra, Subhadip},
-  journal = {arXiv preprint arXiv:26XX.XXXXX},
-  year    = {2026}
-}</pre>
+        <pre id="bib-code"><span class="tok-kw">@article</span><span class="tok-punc">{</span><span class="tok-key">neeraj2026hepjepa2</span><span class="tok-punc">,</span>
+  <span class="tok-arg">title</span>   <span class="tok-punc">=</span> <span class="tok-str">{HEP-JEPA2: Dissecting Self-supervised Latent Prediction for Collider Physics}</span><span class="tok-punc">,</span>
+  <span class="tok-arg">author</span>  <span class="tok-punc">=</span> <span class="tok-str">{Neeraj, Cyrin and Bardhan, Jai and Tilak, Abhiram and Mitra, Subhadip}</span><span class="tok-punc">,</span>
+  <span class="tok-arg">journal</span> <span class="tok-punc">=</span> <span class="tok-str">{arXiv preprint arXiv:26XX.XXXXX}</span><span class="tok-punc">,</span>
+  <span class="tok-arg">year</span>    <span class="tok-punc">=</span> <span class="tok-str">{</span><span class="tok-num">2026</span><span class="tok-str">}</span>
+<span class="tok-punc">}</span></pre>
       </div>
     </div>
   </section>

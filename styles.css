@@ -1147,17 +1147,27 @@ details.fold:not([open]) .fold-cue::after { content: ' +'; }
   position: relative;
   background: var(--code-bg);
   color: var(--code-ink);
-  border-radius: 8px;
-  padding: 0.95rem 1.15rem;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 10px;
+  padding: 1.05rem 1.25rem;
   overflow-x: auto;
   margin-top: 0.85rem;
 }
 .code-block pre {
   margin: 0;
   font-family: 'IBM Plex Mono', monospace;
-  font-size: 0.74rem;
-  line-height: 1.56;
+  font-size: 0.76rem;
+  line-height: 1.62;
+  color: #e6edf3;
 }
+.tok-kw   { color: #d2a8ff; }
+.tok-cm   { color: #8b949e; font-style: italic; }
+.tok-str  { color: #a5d6a7; }
+.tok-fn   { color: #79c0ff; }
+.tok-num  { color: #ffa657; }
+.tok-arg  { color: #f2b880; }
+.tok-key  { color: #ffd580; font-weight: 500; }
+.tok-punc { color: #9ea7b4; }
 
 .copy-btn {
   position: absolute;
